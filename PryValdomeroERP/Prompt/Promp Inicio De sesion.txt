@@ -1,0 +1,84 @@
+Lo que me falta general:
+
+frmInicioSesion
+
+Lo que tengo: Hasta Ahora funciona.
+Hola, estoy haciendo una aplicación en Visual Studio, en c#, en una aplicación de Windows form. net framwork, versión 4.7.2. con una base de datos en Access que se llama ValdomeroERP.accdb, que esta situada dentro del proyecto en una carpeta llamada BaseDeDatos que contiene una Tabla llamada Usuario con 8 Campos:
+
+- IdUsuario, tipo Autonumeración
+- Nombre, tipo Texto Corto
+- Apellido, tipo Texto corto
+- DNI, tipo Número
+- Usuario, tipo Texto corto
+- Contrasenia, tipo Texto corto
+- Perfil, Texto corto
+- Activo, tipo Sí/No
+
+La base de datos se encuentra en la en una carpeta llamada BaseDeDatos y se encuentra dentro del proyecto.Ya esta creada.
+La Aplicacion Utiliza la clsConexionDB para Conectarse.
+Mantener una única base de datos de trabajo. Crea una clase de conexión centralizada (clsConexionDB) para no repetir código. La base de datos de Access estará en la carpeta BaseDedetos, pero no en la carpeta bin debag. Agrega manejo de excepciones (try-catch) en todas las operaciones con Access. Cerrar conexiones con using para evitar bloqueos del archivo .accdb. 
+
+Tengo un formulario llamado frmIncioSesion, con dos cajas de texto, txtUsuario y txtContrasenia y un Boton de comando llamado btnIngresar, donde el usuario debe 
+ingresar el Usuario y Contrasenia y al presionar el btnIngresar, debe buscar estos datos en la tabla Usuarios en los campos Usuario y Contrasenia.
+Si coinciden, es decir, si son ciertas y el usuario esta activo, debe abrir el formulario frmPrincipal, caso contrario le aviso al usuario si los datos ingresados son incorrectos, o si no esta activo, limpia las cajas de texto txtUsuario y txtContrasenia y establece un contador de intentos fallidos, que al llegar a 4 intentos fallidos, la aplicación se Cierra.
+
+Ahora Los datos escritos el el txt Contrasenia deben estar ocultos. El frmInicioSesion contiene un chbVerContrasenia, que al seleccionarlo debe mostrar los datos ingresados en el txtContrasenia.
+
+El frmInciosesion tiene un btnSalir, que al presionarlo, preguntara si deseas salir de la aplicación o no.
+
+-Verificar tipo de perfil en el usuario. si esta activo o no
+-Se debe limpiar las cajas de texto en cada caso.
+- Conectado a base de datos usando clsConexion
+
+
+
+
+frmUsuarios:
+
+Lo que tengo:
+
+-Ahora Tengo en el frmUsuarios un cmbSelecionarUsuario que esta dentro de un gpbSeleccione Usuario y un btnBuscar. Al seleccionar el cmbSeleccionarUsuario, debo poder ver Todos los Usuarios de la tabla Usuario y al Apretar el btnBuscar, listara el Nombre en el txtNombre, el Apellido en el txtApellido, el DNI en el txtDNI, el Usuario en el TxtUsuario, La Contrasenia en el txtContrasenia, el perfil en el cmbPerfil y Si esta activo se marcara el chkActivo, si no esta activo, el chkActivo aparecerá desmarcado.
+
+El  frmUsuarios utiliza los perfiles del usuario que ingreso para ver los botones.
+Si ingreso un usuario con perfil Usuario, solo podrá buscar su usuario en el cmbSeleccionar usuario. Si ingreso un usuario con perfil RRHH, Podra ver todos los botones. Si ingreso un usuario con perfil Admin, podrá ver todos los botones.  
+ 
+
+El cmbPerfil mostrara 3 perfiles: Admin, RRHH, Usuario.
+- Al Apretar el btnAgregar, si el txtNombre, txtApellido, txtDNI, TxtUsuario, Contrasenia, están vacíos y CmbPerfil no tiene un perfil seleccionado, y el DNI no es de tipo numerico se le informara al usuario en un solo mensaje de texto que campo esta vacio y en el caso del DNI, que debe ser de tipo numerico y de 8 caracteres. 
+
+-Ahora Tengo en el frmUsuarios un cmbSelecionarUsuario que esta dentro de un gpbSeleccione Usuario y un btnBuscar. Al seleccionar el cmbSeleccionarUsuario, debo poder ver Todos los Usuarios de la tabla Usuario y al Apretar el btnBuscar, listara el Nombre en el txtNombre, el Apellido en el txtApellido, el DNI en el txtDNI, el Usuario en el TxtUsuario, La Contrasenia en el txtContrasenia, el perfil en el cmbPerfil y Si esta activo se marcara el chkActivo, si no esta activo, el chkActivo aparecerá desmarcado.
+
+En la base de datos de Access tengo una tabla llamada perfil que contiene 2 campos:
+ - IdPerfil, tipo Autonumeración
+ - Nombre, tipo Texto corto
+ El cmbPerfil me muestre los perfiles de la tabla Perfil, que son Admin, RRHH y Usuario.
+
+tengo un btnVolver, que al presionarlo, me llevara al frmPrincipal.
+tengo un btnLimpiar que cuando lo presiono, limpia las cajas de texto.
+
+frmUsuario:
+
+El frmUsuario tiene un tpDomicilio con los datos del domicilio del usuario obtenidos de la tabla domicilio. tiene un btnEliminarDomicilio que elimina el domicilio, btnGuardarCambios que edita y guarda cambios en el domicion y un btnAgregarDomicilio que agrega un domicilio A la base de datos de Access. Utiliza las txt correspondientes para guiarte.
+En el caso del cmbProvincia los datos del campo Nombre de la tabla Provincia y el cmbLocalidades, obtentendra los datos de la Del campo Nombre De la tabla Localidades. 
+
+
+
+El frmUsuario tiene un tpContacto con los datos del domicilio del usuario obtenidos de la tabla domicilio. tiene un btnEliminarContacto que eliminar el domicilio, btnGuardarContacto que edita y guarda cambios en el domicilio y un btnAgregarContacto que agrega un domicilio A la base de datos de Access. Utilila las txt correspondientes para guiarte.
+
+
+frmAuditoria:
+
+tengo un frmAuditoria que contiene un cmbUsuario que al seleccionarlo 
+listara los Usuarios de la base de datos de Access y Un cmbAccion que listara los datos de la tabla Auditoria-Sesión en el dgvDatos y los movimientos en el sistema, que listara en el dgvDatos los datos de la tabla Auditoria-Movimientos. En el caso de del campo formulario, listara a que formulario ingreso.
+
+
+
+
+
+
+
+
+
+
+
+

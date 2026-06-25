@@ -1,0 +1,79 @@
+Tabla: Usuario
+Campos:
+- IdUsuario:1
+- Nombre: Juan
+- Apellido: Perez
+- DNI: 12345678
+- Usuario: Juan
+- Contrasenia: 1234
+- Perfil: Usuario
+- Activo : Si
+
+Perfiles: Puede ser 1 Admin, 2 RRHH, 3 Usuario.
+
+Tabla: Contacto
+Campos:
+- IdContacto: 1
+- IdUsuario: 1
+- Mail: Juan@gmail.com
+- Teléfono:1234567
+- TipoContacto: puede ser Principal, Laboral, Alternativo
+- UsuarioRedSocial: Juan
+- RedSocial: puede ser Facebook, Instagram o twiter
+
+Tabla: Domicilio
+Campos:
+- IdDomicilio: 1 
+- IdUsuario: 1
+- Dirección: valparaiso
+- Provincia: Cordoba
+- Localidad: Capital
+- TipoDomicilio: puede ser Principal, Laboral, Alternativo o Fiscal
+- Geolocalización: 3434234
+- Residencia: Si( se marcara con el checkbox)
+
+Tabla: Localidades
+Campos:
+- IdLocalidad, tipo Autonumeración
+- Provincia: Se obtentrada del campo Provincia en la tabla localidades
+- Localidad: Se obtendrá del campo Localidades
+
+
+Tabla: Auditoria-Movimientos
+Campos:
+- IdMovimiento: 1
+- Usuario: Juan
+- Perfil: Usuario
+- Accion: Incio de sesión, Ingreso A un formulario determinado, uso el botón volver, etc
+- FechaHora: Se registrara la fecha y la hora en que realizo la accion
+- Formulario, tipo Texto corto
+
+Tabla: Auditoria-Sesión
+Campos:
+- IdSesion: 1
+- Usuario: Juan
+- Perfil: Admin
+- Intentos: 2( Registra el numero de veces que intento entrar al sistema antes de lograrlo)
+- FechaHora: Registra la fecha y la hora en la que intento entrar al sistema y fallo, y registra la fecha y la hora de cada vez que ingreso. 
+
+
+
+
+
+
+Tabla: RedSocial
+Campos:
+- IdRedSocial, tipo Autonumeración
+- Nombre, tipo Texto corto
+
+Tabla: TipoContacto
+Campos:
+- IdTipoContacto, tipo Autonumeración
+- Nombre, tipo Texto corto
+
+
+Tabla: Usuario-Perfil
+Campos:
+- IdUsuario_Perfil, tipo Autonumeración
+- IdUsuario, tipo Número
+- IdPerfil, tipo Número

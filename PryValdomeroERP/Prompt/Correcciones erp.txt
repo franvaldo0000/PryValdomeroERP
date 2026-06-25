@@ -1,0 +1,87 @@
+Estos archivos son una aplicación en VisualStudio, en C#, en una aplicación en windowsform.net framework, Versión 4.7.2, y una base de datos en Access que se llama ValdomeroERP.
+La base de datos ya esta creada, asique supón que la base de datos esta en el en la carpeta BaseDeDatos.
+
+La base de Datos cuenta con:
+Tabla: Auditoria-Movimientos
+Campos:
+IdMovimiento — Autonumeración
+Usuario      — Texto corto
+FechaHora    — Fecha/Hora
+Formulario   — Texto corto
+Accion       — Texto corto
+
+
+Tabla: Auditoria-Sesión
+Campos:
+IdAuditoria_Sesion — Autonumeración
+FechaHora          — Fecha/Hora
+Perfil             — Texto corto
+Intentos           — Número
+Usuario            — Texto corto
+
+Tabla: Contacto
+Campos:
+IdContacto        — Número
+IdUsuario         — Número
+Mail              — Texto corto
+Telefono          — Número
+RedSocial         — Texto corto
+UsuarioRedSocial  — Texto corto
+
+Tabla: Domicilio
+Campos:
+IdDomicilio — Número
+IdUsuario   — Número
+Direccion   — Texto corto
+Provincia   — Texto corto
+Localidad   — Texto corto
+Latitud     — Texto corto
+Longitud    — Texto corto
+
+Tabla: Localidades
+Campos:
+IdLocalidad — Autonumeración
+Provincia   — Texto corto
+Localidad   — Texto corto
+
+Tabla: Perfil
+Campos:
+IdPerfil — Autonumeración
+Usuario  — Texto corto
+
+Tabla: Usuarios
+
+Campos:
+IdUsuario   — Autonumeración
+Nombre      — Texto largo
+Apellido    — Texto corto
+DNI         — Número
+Usuario     — Texto corto
+Contrasenia  — Texto corto
+Perfil      — Texto corto
+Activo      — Sí/No
+
+Tabla: Usuario-Perfil
+
+Campos:
+IdUsuario_Perfil — Autonumeración
+IdUsuario        — Número
+IdPerfil         — Número
+
+Analiza el proyecto.
+
+El proyecto Tendra una base de datos llamada ValdomeroERP que se encuentra en la Carpeta "Basededatos". El formulario frmInicioSesion tiene dos cajas de texto (txtUsuario y txtContrasenia), un botón btnAceptar y un botón btnSalir.  Debe poder validar el usuario y contraseña obtenidos de los datos que se encuentran en la tablas Usuarios que tiene los campos Usuario, Contrasenia y Perfil de la tabla Usuarios. Al presionar el botón Ingresa, debe buscar datos en la tabla usuario. Si coinciden el Usuario y la contraseña, es decir son ciertas, y el usuario esta Activo, debe abrir los forms. En caso contrario le aviso al usuario Que la contraseña o el Usuario, Segun sea cada caso de perfil, es incorrecta, limpia las dos cajas de texto y establece un contador de intentos fallidos, que al llegar a 4 intentos fallidos, la aplicación se Cierra.
+
+El proyecto debe poder Registrar datos en los formularios de la base de datos ValdomeroERP.
+El proyecto de contener una clase llamada clsConexionDB, que al utilizarla permita cargar datos en cada una de las tablas en la base de datos ValdomeroERP y permita leer los datos de cada tabla en cada una de las grillas correspondientes en el proyecto. Ajusta el código de cada formulario para que utilice la clase clsConexionDB.
+La Clase clsAuditoria TamBien Debe utilizarse.
+
+Los perfiles a considerar son 3: Usuario, Admin, RRHH.
+ Cada perfil al Acceder al frmPrincipal debe:
+- El "Usuario" puede editar solo sus datos personales.
+- El "RRHH" puede registrarse como usuario y registrar otros usuarios, ver la información de otros Usuarios, pero no puede ver la contraseña de otros usuarios.
+El "Admin" puede Registrar Usuarios, Editar Datos de los usuarios y Consultar datos de los usuarios. 
+
+Genera un promp detallado que permita desarrollar la tarea de forma eficaz.
+
+Dime que información adicional necesitas para completar el desarrollo completo del proyecto.

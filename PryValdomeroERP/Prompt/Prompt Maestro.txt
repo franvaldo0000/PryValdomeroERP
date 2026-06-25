@@ -1,0 +1,204 @@
+
+
+---
+
+### CONTEXTO
+Eres un desarrollador experto en C# y Windows Forms .NET Framework 4.7.2. Debes completar un sistema ERP llamado **PryValdomeroERP** con base de datos Access (`ValdomeroERP.accdb`) en carpeta `Basededatos/`. Los formularios tienen diseño visual pero lógica vacía. Implementa toda la funcionalidad según requerimientos.
+
+---
+
+### BASE DE DATOS
+
+**Tabla Usuario:** IdUsuario (autonumeración), Nombre, Apellido, DNI, Usuario, Contraseña, Perfil ("Admin"/"RRHH"/"Usuario"), Activo (Sí/No)
+
+**Tabla Contacto:** IdContacto, IdUsuario, Mail, Telefono, RedSocial, UsuarioRedSocial
+
+**Tabla Domicilio:** IdDomicilio, IdUsuario, Direccion, Provincia, Localidad, Latitud, Longitud (GeoLocalización concatenada se guarda en ambos)
+
+**Tabla Localidades:** IdLocalidad, Provincia, Localidad
+
+**Tabla Auditoria-Sesion:** IdAuditoria_Sesion, FechaHora, Perfil, Intentos (número), Usuario
+
+**Tabla Auditoria-Movimientos:** IdMovimiento, Usuario, FechaHora, Formulario, Accion
+
+---
+
+### CLASE clsConexionDB (CREAR en Clases/)
+
+```csharp
+public class clsConexionDB {
+    // Métodos de conexión
+    public void Conectar()
+    public void CerrarConexion()
+    
+    // Ejecución de consultas
+    public DataTable EjecutarConsulta(string consulta, OleDbParameter[] parametros = null)
+    public int EjecutarComando(string consulta, OleDbParameter[] parametros)
+    public int EjecutarComandoConScalar(string consulta, OleDbParameter[] parametros)
+    
+    // Validación login
+    public bool ValidarUsuario(string usuario, string contrasena, out string perfil, out bool activo, out int idUsuario)
+    
+    // Consultas
+    public DataTable ListarUsuarios()  // IdUsuario, NombreCompleto, DNI
+    public DataTable ObtenerDatosCompletosUsuario(int idUsuario)  // Usuario+Contacto+Domicilio
+    public DataTable ObtenerLocalidadesPorProvincia(string provincia)
+    public int ObtenerIdUsuarioPorDNI(string dni)
+    
+    // ABM completo
+    public int RegistrarUsuarioCompleto(string nombre, string apellido, string dni, string usuario, string contrasena, string perfil, bool activo, string mail, string telefono, string redSocial, string usuarioRedSocial, string direccion, string provincia, string localidad, string geoLocalizacion)
+    
+    public void ActualizarUsuarioCompleto(int idUsuario, string nombre, string apellido, string dni, string usuario, string contrasena, string perfil, bool activo, string mail, string telefono, string redSocial, string usuarioRedSocial, string direccion, string provincia, string localidad, string geoLocalizacion)
+    
+    // Contacto alternativo (múltiples)
+    public void RegistrarContactoAlternativo(int idUsuario, string mail, string telefono, string tipoContacto)
+    
+    // Para auditoría
+    public DataTable ObtenerUsuariosUnicosAuditoria()
+}
+```
+
+**Cadena conexión:** `Provider=Microsoft.ACE.OLEDB.12.0;Data Source=|DataDirectory|\Basededatos\ValdomeroERP.accdb;Persist Security Info=False;`
+
+---
+
+### CLASE clsAuditoria (CORREGIR la existente)
+
+```csharp
+// Corregir método GrabarDatos - intentos debe ser int, no string
+public void GrabarDatos(string usuario, string contrasena, string fechaYHora, int intentos)
+
+// Mantener existentes:
+public void GrabarMovimiento(string usuario, string formulario, string accion)
+public void CargarIngresos(DataGridView ingresoos)
+public void CargarMovimientos(DataGridView dgv)
+public DataTable ObtenerIngresos()
+public DataTable ObtenerMovimientos()
+public DataTable ObtenerUsuarios()
+```
+
+---
+
+### FORMULARIO frmInicioSesion
+
+**Controles:** txtUsuario, txtContraseña (PasswordChar='*'), chbVerContraseña, btnAceptar, btnCancelar
+
+**Funcionalidad:**
+- Variable `intentosFallidos = 0`
+- Al hacer click en btnAceptar: validar usuario/contraseña con `clsConexionDB.ValidarUsuario()`
+- Si credenciales correctas Y Activo=true:
+  - `intentosFallidos++`
+  - `auditoria.GrabarDatos(usuario, contrasena, DateTime.Now, intentosFallidos)`
+  - Abrir `frmPrincipal(idUsuario, perfil, usuario)` y ocultar este form
+- Si incorrecto o inactivo:
+  - `intentosFallidos++`
+  - `auditoria.GrabarDatos(usuario, contrasena, DateTime.Now, intentosFallidos)`
+  - Mostrar mensaje de error
+  - Limpiar campos
+  - Si `intentosFallidos >= 4`: mostrar mensaje y `Application.Exit()`
+- `chbVerContraseña`: cambia PasswordChar entre '\0' y '*'
+- `btnCancelar`: `Application.Exit()`
+
+---
+
+### FORMULARIO frmPrincipal
+
+**Constructor:** `public frmPrincipal(int idUsuario, string perfil, string nombreUsuario)`
+
+**Variables:** idUsuarioLogueado, perfilLogueado, nombreUsuarioLogueado, auditoria
+
+**Permisos:**
+- Admin: todos botones habilitados
+- RRHH: todos habilitados
+- Usuario: solo "Editar Usuario" habilitado (edita sus propios datos)
+
+**Botones:**
+- `btmAgregarUsuario`: Registrar movimiento "Abrir" y abrir `frmDatosUsuario(0, perfil, nombreUsuario, idUsuario)`
+- `button1` (Editar): Si es Usuario → abrir con su id; si Admin/RRHH → abrir con 0 (para seleccionar)
+- `BtnVerUsuario`: Abrir `frmVerDatosUsuario`
+- `btnVerAuditoria`: Abrir `frmAuditoria`
+- `btnCerrasSesion`: Registrar "Cerrar Sesión", cerrar form, mostrar `frmInicioSesion`
+
+**Registro de movimientos:** `auditoria.GrabarMovimiento(nombreUsuario, "Formulario", "Accion")` antes de abrir cada form
+
+---
+
+### FORMULARIO frmDatosUsuario
+
+**Constructor:** `public frmDatosUsuario(int idUsuario, string perfilLogueado, string nombreUsuarioLogueado, int idUsuarioLogueado)`
+
+**Variables:** conexion, auditoria, idUsuarioEditando, esNuevoRegistro
+
+**Modos:**
+- idUsuario=0 → modo NUEVO (campos vacíos)
+- idUsuario>0 → modo EDICIÓN (cargar sus datos, deshabilitar selección)
+
+**Funcionalidad:**
+- Cargar `cmbUsuarios` con `ListarUsuarios()` si Admin/RRHH
+- Cargar `cmbProvincia` con provincias argentinas
+- `cmbRedSocial`: Instagram, Facebook, Twitter
+- Al cambiar provincia: cargar localidades con `ObtenerLocalidadesPorProvincia()`
+- `btnBuscarUsuario`: carga datos del usuario seleccionado en todos los campos
+- GeoLocalización: concatenado en `txtGeoLocalizacion` (ej: "-34.6, -58.38")
+- `chbNo`: indica si hay geolocalización
+
+**Guardar (btnGuardarCambios):**
+- Validar campos obligatorios: Nombre, Apellido, DNI, Usuario, Contraseña, Perfil
+- Si es nuevo: `RegistrarUsuarioCompleto()` y registrar movimiento "Nuevo Usuario"
+- Si es edición: `ActualizarUsuarioCompleto()` y registrar movimiento "Edición Usuario"
+
+**Contacto Alternativo (btnContactoAlternativo):**
+- Validar que usuario ya esté guardado (idUsuarioEditando != 0)
+- Crear formulario emergente con: txtMailAlt, txtTelAlt, cmbTipo (Particular/Laboral/Emergencia), btnGuardar
+- Al guardar: `RegistrarContactoAlternativo(idUsuario, mail, telefono, tipo)`
+
+**Cancelar (button1):** `this.Close()`
+
+---
+
+### FORMULARIO frmVerDatosUsuario
+
+**Controles:** cmbUsuarios, button4, dataGridView1
+
+**Funcionalidad:**
+- Load: cargar `cmbUsuarios` con `ListarUsuarios()`
+- `button4_Click`: obtener idUsuario, llamar `ObtenerDatosCompletosUsuario()`, **eliminar columna "Contraseña"** del DataTable, asignar a `dataGridView1` (solo lectura)
+
+---
+
+### FORMULARIO frmAuditoria
+
+**Controles:** Calendario, cmbUsuario, button1 (Ingresos), button2 (Movimientos), btnDatosDelUsuario, dataGridView1
+
+**Funcionalidad:**
+- Load: cargar `cmbUsuario` con `auditoria.ObtenerUsuarios()`
+- `button1_Click`: obtener usuario y rango fechas del Calendario, usar `auditoria.ObtenerIngresos()` y filtrar por usuario y fecha, mostrar en grilla
+- `button2_Click`: similar con `auditoria.ObtenerMovimientos()`
+- `btnDatosDelUsuario_Click`: abrir `frmVerDatosUsuario`
+
+**Filtrado:** filtrar manualmente en memoria el DataTable obtenido
+
+---
+
+### REGLAS IMPORTANTES
+
+1. **NO usar frmEditarUsuario** (ignorar/eliminar)
+2. **Contactos alternativos:** múltiples, se diferencian por RedSocial (tipo) y UsuarioRedSocial="Alternativo"
+3. **GeoLocalización:** un campo concatenado guardado en Latitud Y Longitud
+4. **Usuario inactivo** no puede iniciar sesión
+5. **Ocultar contraseña** en frmVerDatosUsuario
+6. **Todos los métodos DB** con try-catch y cierre de conexión en finally
+7. **Usar `|DataDirectory|`** para ruta relativa de BD
+
+---
+
+### ENTREGABLES ESPERADOS
+
+Genera archivo por archivo con:
+1. Código completo de cada clase/formulario
+2. Instrucciones de configuración (si necesarias)
+3. Usings requeridos al inicio de cada archivo
+
+---
+
+**¡IMPLEMENTA AHORA EL CÓDIGO COMPLETO!**

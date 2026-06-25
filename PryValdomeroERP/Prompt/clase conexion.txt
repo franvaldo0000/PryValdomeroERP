@@ -1,0 +1,584 @@
+internal class clsConexionDB
+{
+
+    public OleDbConnection conectorBaseDatos;
+    public string estadoConexion = "sin conexion";
+    public void ConectarBaseDatos()
+    {
+        try
+        {
+            conectorBaseDatos = new OleDbConnection(@"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=..\..\BaseDeDatos\ValdomeroERP.accdb;Persist Security Info=False;");
+            conectorBaseDatos.Open();
+            estadoConexion = conectorBaseDatos.State.ToString();
+
+
+
+        }
+        catch (Exception error)
+        {
+            estadoConexion = "error: " + error.Message;
+            throw;
+        }
+    }
+
+    public int RegistrarUsuario(//ver si hace falta IdUsuario
+        string Nombre,
+        string Apellido,
+        int DNI,
+        string Usuario,
+        string Contrasenia,
+        string Perfil,
+        bool Activo)
+    {
+        try
+        {
+            ConectarBaseDatos();
+
+            string consulta = @"INSERT INTO Usuario
+                    (
+                        Nombre,
+                        Apellido,
+                        DNI,
+                        Usuario,
+                        Contrasenia,
+                        Perfil,
+                        Activo
+                    )
+                    VALUES
+                    (
+                        ?,?,?,?,?,?,?
+                    )";
+
+            OleDbCommand cmd = new OleDbCommand(consulta, conectorBaseDatos);
+
+            cmd.Parameters.AddWithValue("@Nombre", Nombre);
+            cmd.Parameters.AddWithValue("@Apellido", Apellido);
+            cmd.Parameters.AddWithValue("@DNI", DNI);
+            cmd.Parameters.AddWithValue("@Usuario", Usuario);
+            cmd.Parameters.AddWithValue("@Contrasenia", Contrasenia);
+            cmd.Parameters.AddWithValue("@Perfil", Perfil);
+            cmd.Parameters.AddWithValue("@Activo", Activo);
+
+            cmd.ExecuteNonQuery();
+
+            cmd.CommandText = "SELECT @@IDENTITY";
+
+            int IdUsuario = Convert.ToInt32(cmd.ExecuteScalar());
+
+            return IdUsuario;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message);
+            return 0;
+        }
+        finally
+        {
+            if (conectorBaseDatos != null)
+            {
+                conectorBaseDatos.Close();
+            }
+        }
+    }
+    public void RegistrarContacto(int IdUsuario, string Mail, int Telefono, string TipoContacto, string UsuarioRedSocial, string RedSocial)// ver si es necesario Usuario 
+    {
+        {
+            try
+            {
+                ConectarBaseDatos();
+
+                string consulta = @"INSERT INTO Contacto
+                    (
+                       IdUsuario, Mail, Telefono, TipoContacto, UsuarioRedSocial, RedSocial
+                    )
+                    VALUES
+                    (
+                        ?,?,?,?,?,?
+                    )";
+
+                OleDbCommand cmd = new OleDbCommand(consulta, conectorBaseDatos);
+                cmd.Parameters.AddWithValue("@IdUsuario", IdUsuario);
+                cmd.Parameters.AddWithValue("@Mail", Mail);
+                cmd.Parameters.AddWithValue("@Telefono", Telefono);
+                cmd.Parameters.AddWithValue("@TipoContacto", TipoContacto);
+                cmd.Parameters.AddWithValue("@UsuarioRedSocial", UsuarioRedSocial);
+                cmd.Parameters.AddWithValue("@RedSocial", RedSocial);
+                cmd.ExecuteNonQuery();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            finally
+            {
+                conectorBaseDatos.Close();
+            }
+        }
+    }
+    public void registrarDomicilio(int IdUsuario, string Direccion, string Provincia, string Localidad)//Revisar Campos de la tabla domicilio, ver si es necesario agregar un campo para el tipo de dirección (por ejemplo, domicilio particular, domicilio laboral, etc.)
+    {// string TipoDomicilio, String Geolocalizacion, bool Residencia, String Usuario?, IdDomicilio?)
+        {
+            try
+            {
+                ConectarBaseDatos();
+                string consulta = @"INSERT INTO Domicilio
+                (
+                   IdUsuario, Direccion, Provincia, Localidad
+                )
+                VALUES
+                    (
+                       ?,?,?,?
+                    )";
+
+                OleDbCommand cmd = new OleDbCommand(consulta, conectorBaseDatos);
+
+                cmd.Parameters.AddWithValue("@IdUsuario", IdUsuario);
+                cmd.Parameters.AddWithValue("@Direccion", Direccion);
+                cmd.Parameters.AddWithValue("@Provincia", Provincia);
+                cmd.Parameters.AddWithValue("@Localidad", Localidad);
+                cmd.ExecuteNonQuery();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            finally
+            {
+                conectorBaseDatos.Close();
+            }
+        }
+    }
+    public string ObtenerPerfil(string Usuario, string Contrasenia)
+    {
+        try
+        {
+            ConectarBaseDatos();
+
+            string consulta = "SELECT Perfil FROM Usuario WHERE Nombre = ? AND Contrasena = ?";
+
+            OleDbCommand cmd = new OleDbCommand(consulta, conectorBaseDatos);
+
+            cmd.Parameters.AddWithValue("@Usuario", Usuario);
+            cmd.Parameters.AddWithValue("@Contrasenia", Contrasenia);
+
+            object resultado = cmd.ExecuteScalar();
+
+            if (resultado != null)
+            {
+                return resultado.ToString();
+            }
+
+            return "";
+        }
+        catch
+        {
+            return "";
+        }
+        finally
+        {
+            if (conectorBaseDatos != null)
+            {
+                conectorBaseDatos.Close();
+            }
+        }
+    }
+
+
+    public DataTable ListarUsuarios()
+    {
+        DataTable tabla = new DataTable();
+
+        try
+        {
+            ConectarBaseDatos();
+
+            string consulta =
+            @"SELECT IdUsuario,
+             Nombre & ' ' & Apellido AS NombreCompleto
+      FROM Usuario";
+
+            OleDbDataAdapter da =
+                new OleDbDataAdapter(consulta, conectorBaseDatos);
+
+            da.Fill(tabla);
+        }
+        finally
+        {
+            conectorBaseDatos.Close();
+        }
+
+        return tabla;
+    }
+    public DataTable ObtenerDatosUsuario(int IdUsuario)
+    {
+        DataTable tabla = new DataTable();
+
+        try
+        {
+            ConectarBaseDatos();
+
+            string consulta =
+              @"SELECT *
+              FROM (Usuario
+              INNER JOIN Contacto
+              ON Usuario.IdUsuario = Contacto.IdUsuario)
+              INNER JOIN Domicilio
+              ON Usuario.IdUsuario = Domicilio.IdUsuario
+              WHERE Usuario.IdUsuario = ?";
+
+            OleDbCommand cmd =
+                new OleDbCommand(consulta, conectorBaseDatos);
+
+            cmd.Parameters.AddWithValue("@IdUsuario", IdUsuario);
+
+            OleDbDataAdapter da =
+                new OleDbDataAdapter(cmd);
+
+            da.Fill(tabla);
+        }
+        finally
+        {
+            conectorBaseDatos.Close();
+        }
+
+        return tabla;
+    }
+
+    public void ActualizarUsuario(
+    int IdUsuario,
+    string Nombre,
+    string Apellido,
+    int DNI,
+    string Usuario,
+    string Contrasenia,
+    string Perfil,
+    bool Activo)
+    {
+        ConectarBaseDatos();
+
+        string consulta =
+            @"UPDATE Usuario
+            SET Nombre=?,
+            Apellido=?,
+            DNI=?,
+            Usuario=?,
+            Contrasenia=?,
+            Perfil=?,
+            Activo=?
+            WHERE IdUsuario=?";
+
+        OleDbCommand cmd =
+            new OleDbCommand(consulta, conectorBaseDatos);
+
+        cmd.Parameters.AddWithValue("@Nombre", Nombre);
+        cmd.Parameters.AddWithValue("@Apellido", Apellido);
+        cmd.Parameters.AddWithValue("@DNI", DNI);
+        cmd.Parameters.AddWithValue("@Usuario", Usuario);
+        cmd.Parameters.AddWithValue("@Contrasenia", Contrasenia);
+        cmd.Parameters.AddWithValue("@Perfil", Perfil);
+        cmd.Parameters.AddWithValue("@Activo", Activo);
+        cmd.Parameters.AddWithValue("@IdUsuario", IdUsuario);
+
+        cmd.ExecuteNonQuery();
+
+        conectorBaseDatos.Close();
+    }
+
+    public void ActualizarContacto(
+        int IdUsuario,
+        string Mail,
+        int Telefono,
+        //string TipoContacto ?
+        string UsuarioRedSocial,
+        string RedSocial)
+        //Usuario?
+
+    {
+        ConectarBaseDatos();
+
+        string consulta =
+        @"UPDATE contacto
+        SET Mail=?,
+        Telefono=?,
+
+        UsuarioRedSocial=?,
+        RedSocial=?,
+        WHERE IdUsuario=?";
+        //TipoContacto=?,
+
+        OleDbCommand cmd = new OleDbCommand(consulta, conectorBaseDatos);
+        cmd.Parameters.AddWithValue("@IdUsuario", IdUsuario);
+        cmd.Parameters.AddWithValue("@Mail", Mail);
+        cmd.Parameters.AddWithValue("@Telefono", Telefono);
+        //TipoContacto=?,
+        cmd.Parameters.AddWithValue("@UsuarioRedSocial", UsuarioRedSocial);
+        cmd.Parameters.AddWithValue("@RedSocial", RedSocial);
+        
+        cmd.ExecuteNonQuery();
+
+        conectorBaseDatos.Close();
+    }
+
+    public void ActualizarDomicilio(
+        int IdUsuario,
+        string Direccion,
+        string Provincia,
+        string Localidad)
+    //string TipoDomicilio ?, String Geolocalizacion, bool Residencia, String Usuario?, IdDomicilio?
+    {
+        ConectarBaseDatos();
+
+        string consulta =
+        @"UPDATE Domicilio
+        SET Direccion=?,
+         Provincia=?,
+         Localidad=?
+        WHERE IdUsuario=?";
+
+        OleDbCommand cmd = new OleDbCommand(consulta, conectorBaseDatos);
+        // Revisar orden de los parámetros, ver si es necesario agregar parámetros para el tipo de domicilio, geolocalización, residencia, usuario, idDomicilio, etc.
+        cmd.Parameters.AddWithValue("@Direccion", Direccion);
+        cmd.Parameters.AddWithValue("@Provincia", Provincia);
+        cmd.Parameters.AddWithValue("@Localidad", Localidad);
+        cmd.Parameters.AddWithValue("@IdUsuario", IdUsuario);
+
+        cmd.ExecuteNonQuery();
+
+        conectorBaseDatos.Close();
+
+
+    }
+
+    public DataTable ObtenerLocalidades(string Provincia)
+    {
+        DataTable tabla = new DataTable();
+
+        try
+        {
+            ConectarBaseDatos();
+
+            string consulta =
+                "SELECT Localidad FROM Localidades WHERE Provincia = ? ORDER BY Localidad";
+
+            OleDbCommand cmd =
+                new OleDbCommand(consulta, conectorBaseDatos);
+
+            cmd.Parameters.AddWithValue("@Provincia", Provincia);
+
+            OleDbDataAdapter da =
+                new OleDbDataAdapter(cmd);
+
+            da.Fill(tabla);
+        }
+        finally
+        {
+            conectorBaseDatos.Close();
+        }
+
+        return tabla;
+    }
+    public int ObtenerIdUsuarioPorDNI(string DNI)
+    {
+        int IdUsuario = 0;
+
+        try
+        {
+            ConectarBaseDatos();
+
+            string consulta =
+                "SELECT IdUsuario FROM Usuario WHERE DNI = ?";
+
+            OleDbCommand cmd =
+                new OleDbCommand(consulta, conectorBaseDatos);
+
+            cmd.Parameters.AddWithValue("@DNI", DNI);
+
+            object resultado = cmd.ExecuteScalar();
+
+            if (resultado != null)
+            {
+                IdUsuario = Convert.ToInt32(resultado);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message);
+        }
+        finally
+        {
+            conectorBaseDatos.Close();
+        }
+
+        return IdUsuario;
+    }
+    public void registrarContactoExtra(int IdUsuario, string Mail, string Telefono, string RedSocial)
+    //string TipoContacto ?, string UsuarioRedSocial ?, Usuario?
+    {
+        {
+            try
+            {
+                ConectarBaseDatos();
+
+                string consulta = @"INSERT INTO contacto
+                    (
+                       IdUsuario, Mail, Telefono, RedSocial
+                    )
+                    VALUES
+                    (
+                        ?,?,?,?
+                    )";
+
+                OleDbCommand cmd = new OleDbCommand(consulta, conectorBaseDatos);
+                cmd.Parameters.AddWithValue("@IdUsuario", IdUsuario);
+                cmd.Parameters.AddWithValue("@Mail", Mail);
+                cmd.Parameters.AddWithValue("@Telefono", Telefono);
+                cmd.Parameters.AddWithValue("@RedSocial", RedSocial);
+                cmd.ExecuteNonQuery();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            finally
+            {
+                conectorBaseDatos.Close();
+            }
+        }
+    }
+    public void registrarDireccion2(int IdUsuario, string Direccion, string Provincia, string Localidad)
+    {
+        {
+            try
+            {
+                ConectarBaseDatos();
+                string consulta = @"INSERT INTO Domicilio
+                (
+                   IdUsuario, Direccion, Provincia, Localidad
+                )
+                VALUES
+                    (
+                       ?,?,?,?
+                    )";
+
+                OleDbCommand cmd = new OleDbCommand(consulta, conectorBaseDatos);
+
+                cmd.Parameters.AddWithValue("@IdUsuario", IdUsuario);
+                cmd.Parameters.AddWithValue("@Direccion", Direccion);
+                cmd.Parameters.AddWithValue("@Provincia", Provincia);
+                cmd.Parameters.AddWithValue("@Localidad", Localidad);
+                cmd.ExecuteNonQuery();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+            finally
+            {
+                conectorBaseDatos.Close();
+            }
+        }
+    }
+}
+
+
+clsAuditoria
+
+
+ string usuario = txtUsuario.Text.Trim();
+    string contrasenia = txtContrasenia.Text.Trim();
+
+    if (usuario == "" || contrasenia == "")
+    {
+        MessageBox.Show(
+            "Debe completar Usuario y Contraseña.",
+            "Aviso",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Warning);
+
+        return;
+    }
+
+    try
+    {
+        using (OleDbConnection conexion =
+            conexionDB.ObtenerConexion())
+        {
+            conexion.Open();
+
+            string consulta =
+                "SELECT Activo " +
+                "FROM Usuario " +
+                "WHERE Usuario = ? AND Contrasenia = ?";
+
+            using (OleDbCommand cmd =
+                new OleDbCommand(consulta, conexion))
+            {
+                cmd.Parameters.AddWithValue("@Usuario", usuario);
+                cmd.Parameters.AddWithValue("@Contrasenia", contrasenia);
+
+                using (OleDbDataReader lector =
+                    cmd.ExecuteReader())
+                {
+                    if (lector.Read())
+                    {
+                        bool activo =
+                            Convert.ToBoolean(lector["Activo"]);
+
+                        if (activo)
+                        {
+                            frmPrincipal frm =
+                                new frmPrincipal();
+
+                            frm.Show();
+
+                            this.Hide();
+                        }
+                        else
+                        {
+                            MessageBox.Show(
+                                "El usuario se encuentra inactivo.",
+                                "Acceso Denegado",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Warning);
+
+                            LimpiarControles();
+                        }
+                    }
+                    else
+                    {
+                        intentosFallidos++;
+
+                        MessageBox.Show(
+                            "Usuario o contraseña incorrectos.\n" +
+                            "Intento " +
+                            intentosFallidos +
+                            " de 4.",
+                            "Error",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
+
+                        LimpiarControles();
+
+                        if (intentosFallidos >= 4)
+                        {
+                            MessageBox.Show(
+                                "Ha superado la cantidad máxima de intentos.\nLa aplicación se cerrará.",
+                                "Sistema",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Stop);
+
+                            Application.Exit();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        MessageBox.Show(
+            ex.Message,
+            "Error",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Error);
+    }

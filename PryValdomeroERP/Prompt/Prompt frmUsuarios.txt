@@ -1,0 +1,23 @@
+
+frmUsuarios:
+
+Lo que tengo:
+
+-Ahora Tengo en el frmUsuarios un cmbSelecionarUsuario que esta dentro de un gpbSeleccione Usuario y un btnBuscar. Al seleccionar el cmbSeleccionarUsuario, debo poder ver Todos los Usuarios de la tabla Usuario y al Apretar el btnBuscar, listara el Nombre en el txtNombre, el Apellido en el txtApellido, el DNI en el txtDNI, el Usuario en el TxtUsuario, La Contrasenia en el txtContrasenia, el perfil en el cmbPerfil y Si esta activo se marcara el chkActivo, si no esta activo, el chkActivo aparecerá desmarcado.
+
+El  frmUsuarios utiliza los perfiles del usuario que ingreso para ver los botones.
+Si ingreso un usuario con perfil Usuario, solo podrá buscar su usuario en el cmbSeleccionar usuario. Si ingreso un usuario con perfil RRHH, Podra ver todos los botones. Si ingreso un usuario con perfil Admin, podrá ver todos los botones.  
+ 
+
+El cmbPerfil mostrara 3 perfiles: Admin, RRHH, Usuario.
+- Al Apretar el btnAgregar, si el txtNombre, txtApellido, txtDNI, TxtUsuario, Contrasenia, están vacíos y CmbPerfil no tiene un perfil seleccionado, y el DNI no es de tipo numerico se le informara al usuario en un solo mensaje de texto que campo esta vacio y en el caso del DNI, que debe ser de tipo numerico y de 8 caracteres. 
+
+-Ahora Tengo en el frmUsuarios un cmbSelecionarUsuario que esta dentro de un gpbSeleccione Usuario y un btnBuscar. Al seleccionar el cmbSeleccionarUsuario, debo poder ver Todos los Usuarios de la tabla Usuario y al Apretar el btnBuscar, listara el Nombre en el txtNombre, el Apellido en el txtApellido, el DNI en el txtDNI, el Usuario en el TxtUsuario, La Contrasenia en el txtContrasenia, el perfil en el cmbPerfil y Si esta activo se marcara el chkActivo, si no esta activo, el chkActivo aparecerá desmarcado.
+
+En la base de datos de Access tengo una tabla llamada perfil que contiene 2 campos:
+ - IdPerfil, tipo Autonumeración
+ - Nombre, tipo Texto corto
+ El cmbPerfil me muestre los perfiles de la tabla Perfil, que son Admin, RRHH y Usuario.
+
+tengo un btnVolver, que al presionarlo, me llevara al frmPrincipal.
+tengo un btnLimpiar que cuando lo presiono, limpia las cajas de texto.

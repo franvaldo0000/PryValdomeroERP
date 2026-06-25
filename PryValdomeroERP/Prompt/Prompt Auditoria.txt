@@ -1,0 +1,9 @@
+Ingresos Al sistema: inicio sesión, intentos, ingreso aformularios
+Movimientos en el sistema: ingreso a formularios, modificación de datos.
+
+frmAuditoria:
+
+tengo un frmAuditoria que contiene un cmbUsuario que al seleccionarlo 
+listara los Usuarios de la base de datos de Access y Un cmbAccion que listara los datos de la tabla Auditoria-Sesión en el dgvDatos y los movimientos en el sistema, que listara en el dgvDatos los datos de la tabla Auditoria-Movimientos. En el caso de del campo formulario, listara a que formulario ingreso.
+
+

@@ -1,0 +1,8 @@
+frmUsuario:
+
+El frmUsuario tiene un tpDomicilio con los datos del domicilio del usuario obtenidos de la tabla domicilio. tiene un btnEliminarDomicilio que elimina el domicilio, btnGuardarCambios que edita y guarda cambios en el domicion y un btnAgregarDomicilio que agrega un domicilio A la base de datos de Access. Utiliza las txt correspondientes para guiarte.
+En el caso del cmbProvincia los datos del campo Nombre de la tabla Provincia y el cmbLocalidades, obtentendra los datos de la Del campo Nombre De la tabla Localidades. 
+
+
+
+El frmUsuario tiene un tpContacto con los datos del domicilio del usuario obtenidos de la tabla domicilio. tiene un btnEliminarContacto que eliminar el domicilio, btnGuardarContacto que edita y guarda cambios en el domicilio y un btnAgregarContacto que agrega un domicilio A la base de datos de Access. Utilila las txt correspondientes para guiarte.

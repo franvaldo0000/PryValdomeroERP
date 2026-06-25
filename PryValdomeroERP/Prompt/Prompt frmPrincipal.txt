@@ -1,0 +1,30 @@
+frmPrincipal:
+
+lo que tengo:
+tengo un frmPrincipal que debería mostrar la hora Actual, un lblBienvenido mas el nombre del usuario Que inicio sesión, y un lbl que te indique el estado de conexion, si esta conectado debería aparecer de color verde diciendo que ese Usuario (Por ej Juan) que esta conectado, en caso contrario Aparecera en rojo diciendo que no esta conectado.
+En el frmPrincipal tengo un btnCerrarSsion que cuando Al seleccionarlo, le preguntara al usuario si desea Cerrar sesion con una opcion de si o no. Si selecciona si, lo llevara al frmInicioSesion, si selecciona no, cerrara el mensaje y se quedara en el formulario.
+
+tengo un frmPrincipal que debería mostrar la hora Actual, un lblBienvenido mas el nombre del usuario Que inicio sesión, y un lbl que te indique el estado de conexion, si esta conectado debería aparecer de color verde diciendo que ese Usuario (Por ej Juan) que esta conectado, en caso contrario Aparecera en rojo diciendo que no esta conectado.
+
+Tengo:
+- Colocar foto(piola)
+-Acomodar la hora y Acomodar el perfil y la lbl Conectado.
+- Cda botón te lleva a un formulario y el formulario tiene botón volver.
+lbl Usuario + estado de coneccion
+- perfil del usuario
+- fecha y hora
+-cerrar sesión esta bien.
+-Corregir ruta de formularios
+
+
+
+Lo que me falta:
+
+El frmPrincipal utiliza los perfiles del usuario que ingreso para ver los botones.
+Si ingreso un usuario con perfil Usuario, no podrá ver el btnGestionPerfiles, el btnVerAuditoria y el btnConsultarDatos. Si ingreso un usuario con perfil RRHH, no podrá ver el btnGestionPerfiles ni el btnVerAuditoria. Si ingreso un usuario con perfil Admin, podrá ver todos los botones. 
+- Poner en el formulario el nombre y su perfil en vez de decir principal
+- Dependiendo del perfil, ciertos botones ocultos.
+
+
+
+

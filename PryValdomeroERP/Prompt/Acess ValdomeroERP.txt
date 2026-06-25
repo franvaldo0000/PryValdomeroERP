@@ -1,0 +1,77 @@
+Hola, estoy haciendo una aplicación en Visual Studio, en c#, en una aplicación de Windows form. net framwork, versión 4.7.2. con una base de datos en Access que se llama ValdomeroERP.accdb, que esta situada dentro del proyecto en una carpeta llamada BaseDeDatos que contiene una tabla llamada "Usuario", con "8" campos:
+
+Tabla: Auditoria-Movimientos
+Campos:
+- IdMovimiento, tipo Texto corto
+- Usuario, tipo Texto corto
+- Perfil, tipo Texto corto
+- Accion, tipo Texto corto
+- FechaHora, tipoFecha/Hora
+- Formulario, tipo Texto corto
+
+Tabla: Auditoria-Sesión
+Campos:
+- IdSesion, tipo Autonumeración
+- Usuario, tipo Texto corto
+- Perfil, tipo Texto corto
+- Intentos, tipo Número
+- FechaHora, tipo Fecha/Hora
+
+Tabla: Contacto
+Campos:
+- IdContacto, tipo Autonumeración
+- IdUsuario, tipo Número
+- Mail, tipo Texto corto
+- Teléfono, tipo Número
+- TipoContacto, tipo Texto corto
+- UsuarioRedSocial, tipo Texto corto
+- RedSocial, tipo Texto corto
+
+Tabla: Domicilio
+Campos:
+- IdDomicilio, tipo Autonumeración
+- IdUsuario, tipo Número
+- Direccion, tipo Texto corto
+- Provincia, tipo Texto corto
+- Localidad, tipo Texto corto
+- TipoDomicilio, tipo Texto corto
+- Geolocalización, tipo Texto corto
+- Residencia, tipo Sí/No
+
+Tabla: Localidades
+Campos:
+- IdLocalidad, tipo Autonumeración
+- Provincia, tipo Texto corto
+- Localidad, tipo Texto corto
+
+Tabla: Perfil
+Campos:
+- IdPerfil, tipo Autonumeración
+- Nombre, tipo Texto corto
+
+Tabla: RedSocial
+Campos:
+- IdRedSocial, tipo Autonumeración
+- Nombre, tipo Texto corto
+
+Tabla: TipoContacto
+Campos:
+- IdTipoContacto, tipo Autonumeración
+- Nombre, tipo Texto corto
+
+Tabla: Usuario
+Campos:
+- IdUsuario, tipo Autonumeración
+- Nombre, tipo Texto Corto
+- Apellido, tipo Texto corto
+- DNI, tipo Número
+- Usuario, tipo Texto corto
+- Contrasenia, tipo Texto corto
+- Perfil, Texto corto
+- Activo, tipo Sí/No
+
+Tabla: Usuario-Perfil
+Campos:
+- IdUsuario_Perfil, tipo Autonumeración
+- IdUsuario, tipo Número
+- IdPerfil, tipo Número
